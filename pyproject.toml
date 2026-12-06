@@ -1,0 +1,9 @@
+[project]
+name = "toolsense"
+version = "0.1.0"
+description = "Does a small model pick tools by name or by description?"
+requires-python = ">=3.10"
+dependencies = [
+    "huggingface_hub>=0.23",
+    "pyyaml>=6.0",
+]

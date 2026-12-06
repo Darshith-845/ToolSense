@@ -1,0 +1,4 @@
+seed: 42
+dataset: Salesforce/xlam-function-calling-60k
+n_test: 500
+heldout_tool_frac: 0.2
