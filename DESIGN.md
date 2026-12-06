@@ -60,3 +60,12 @@ My view: small models lean on tool names as a shortcut; large models read descri
   against the PA-Tool paper's premise.
 ## 8. What would prove me wrong
 "Small models rely on names" is wrong if Qwen's renamed drop is close to 0 (its confidence interval includes 0) and on shuffled Qwen follows the description more often than the name. Mixed case: a small renamed drop but name-following on shuffled would mean names only win when they conflict with descriptions.
+
+## 9. Decisions made during build (after predictions, before any model runs)
+- Dropped 140 examples where two candidates share a name (ambiguous scoring). 20,298 kept.
+- Split by tool NAME. 678/3,388 names held out. Train 8,535 / test pool 4,729 /
+  dropped 7,034 / test 500. Chance baseline on test: 30.3%.
+- No-descriptions also strips parameter descriptions; parameter names and types remain.
+- Shuffled: parameters travel with the description, so "followed description" means
+  description + parameters.
+- Limitation: in renamed, parameter names (e.g. `ip`) still hint at the tool.
