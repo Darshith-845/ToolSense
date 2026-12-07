@@ -3,7 +3,17 @@ name = "toolsense"
 version = "0.1.0"
 description = "Does a small model pick tools by name or by description?"
 requires-python = ">=3.10"
+# Exact versions used for the local CPU runs (python3.11). Colab GPU runs will
+# use whatever Colab ships; those versions are recorded separately with the results.
+# torch is pinned to 2.6.0 because torch >= 2.7 fails to import on the local
+# Python 3.11.0rc1 (missing sys.get_int_max_str_digits); locally the CPU wheel
+# (2.6.0+cpu) is installed from https://download.pytorch.org/whl/cpu.
 dependencies = [
     "huggingface_hub>=0.23",
     "pyyaml>=6.0",
+    "torch==2.6.0",
+    "transformers==5.26.0",
+    "numpy==2.4.2",
+    "scipy==1.17.1",
+    "google-genai==2.24.0",
 ]

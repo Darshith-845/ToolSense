@@ -1,0 +1,21 @@
+{
+  "model": "qwen",
+  "variant": "original",
+  "n": 20,
+  "tool_accuracy": 1.0,
+  "tool_accuracy_parsed_only": 1.0,
+  "exact_match": 0.9,
+  "parse_fail_rate": 0.0,
+  "invented_tool_rate": 0.0,
+  "latency_mode": false,
+  "latency_n": 20,
+  "latency_p50_s": 55.9116245057503,
+  "latency_p90_s": 67.15718079987482,
+  "batch_sizes": [
+    8
+  ],
+  "input_tokens": 13965,
+  "output_tokens": 754,
+  "multi_call_rate": 0.0,
+  "chance_baseline": 0.27339285714285716
+}

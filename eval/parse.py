@@ -18,8 +18,8 @@ def _decode_all(s: str) -> list:
         try:
             obj, end = _decoder.raw_decode(s, i)
         except json.JSONDecodeError:
-            i += 1          # not valid JSON here; try the next "{"
-            continue
+            return found    # broken JSON: stop, don't look inside it
+        
         found.append(obj)
         i = end             # skip past the object just decoded
 
@@ -57,23 +57,27 @@ def _normalize(obj) -> dict | None:
 
 
 def parse_call(text: str) -> dict | None:
-    """Return {"name", "arguments", "n_calls"} for the first valid call, else None."""
+    """Return {"name", "arguments", "n_calls"} for the FIRST call, else None.
+    No repair: if the first call is broken, it's a parse failure."""
     blocks = TOOL_CALL_RE.findall(text)
+
     if blocks:
-        objs = []
-        for b in blocks:
-            objs.extend(_decode_all(b))   # extend: add the items, not the list itself
+        # Tagged: the first block must be exactly one JSON object.
+        try:
+            obj = json.loads(blocks[0].strip())
+        except json.JSONDecodeError:
+            return None
+        n_calls = len(blocks)
     else:
+        # Untagged: take the first top-level JSON object in the text.
         objs = _decode_all(text)
+        if not objs:
+            return None
+        obj = objs[0]
+        n_calls = len(objs)
 
-    calls = []
-    for o in objs:
-        c = _normalize(o)
-        if c is not None:
-            calls.append(c)
-
-    if not calls:
+    call = _normalize(obj)
+    if call is None:
         return None
-    first = calls[0]
-    first["n_calls"] = len(calls)
-    return first
+    call["n_calls"] = n_calls
+    return call

@@ -106,7 +106,24 @@ My view: small models lean on tool names as a shortcut; large models read descri
 - Shuffled: parameters travel with the description, so "followed description" means
   description + parameters.
 - Limitation: in renamed, parameter names (e.g. `ip`) still hint at the tool.
-
+- Parser rules (revised before pilot; affect scores):
+  - Tagged output: only the FIRST <tool_call> block is scored. Its content
+    (whitespace stripped) must be exactly one JSON object, else parse failure.
+    So: broken first block → failure even if a later block is valid; prose
+    inside the tags → failure; two JSON objects in one block → failure.
+    Text outside the tags is ignored when tags exist.
+  - Untagged output: decode top-level JSON objects left to right, stopping at
+    the first broken one; the first object is scored. A stray "{" in prose
+    before the JSON → failure.
+  - No repair: never extract a nested object from broken JSON.
+  - "parameters" accepted as "arguments"; missing arguments → {}; arguments as
+    a JSON string are decoded; invalid string or null → failure.
+  - n_calls = calls attempted (number of blocks; untagged: number of JSON
+    objects decoded before the first broken one, call or not). Diagnostic only.
+  - Reason for revision: the first version could pull a nested object out of
+    broken JSON (a repair), and scored the first *valid* call instead of the
+    first call. Found by code review before any pilot run; re-parsing the
+    20 smoke-test outputs changed nothing.
 ## 10. Revisions after review (2026-12-07, before any model runs)
 - Test size: target = detect a drop of ≥ 3 pts with 80% power (3 is the smallest
   effect I predicted). n = 7.84 × flip rate / 0.03², flip rate from a 100-example
