@@ -1,0 +1,79 @@
+# eval/parse.py
+import json
+import re
+
+TOOL_CALL_RE = re.compile(r"<tool_call>(.*?)</tool_call>", re.DOTALL)
+_decoder = json.JSONDecoder()
+
+
+def _decode_all(s: str) -> list:
+    """Return every top-level JSON object found in s, left to right."""
+    found = []
+    i = 0
+    while True:
+        i = s.find("{", i)
+        if i == -1:
+            return found
+        # TODO: try _decoder.raw_decode(s, i)
+        try:
+            obj, end = _decoder.raw_decode(s, i)
+        except json.JSONDecodeError:
+            i += 1          # not valid JSON here; try the next "{"
+            continue
+        found.append(obj)
+        i = end             # skip past the object just decoded
+
+        #   success -> append obj, set i = end (skip what you just parsed)
+        #   json.JSONDecodeError -> i += 1 and keep scanning
+
+
+
+
+def _normalize(obj) -> dict | None:
+    """Turn one decoded object into {"name", "arguments"} or None."""
+    # TODO: must be a dict with a str "name"
+    if not isinstance(obj, dict):
+        return None
+    name = obj.get("name")
+
+    if not isinstance(name, str):
+        return None
+
+    # TODO: args = obj.get("arguments", obj.get("parameters", {}))
+    args = obj.get("arguments", obj.get("parameters", {}))
+    # TODO: if args is a str -> json.loads it (on failure return None)
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except json.JSONDecodeError:
+            return None
+
+    # TODO: if args is not a dict -> return None
+    if not isinstance(args , dict):
+        return None
+    # TODO: return {"name": ..., "arguments": args}
+
+    return {"name": name , "arguments": args}
+
+
+def parse_call(text: str) -> dict | None:
+    """Return {"name", "arguments", "n_calls"} for the first valid call, else None."""
+    blocks = TOOL_CALL_RE.findall(text)
+    if blocks:
+        objs = []
+        for b in blocks:
+            objs.extend(_decode_all(b))   # extend: add the items, not the list itself
+    else:
+        objs = _decode_all(text)
+
+    calls = []
+    for o in objs:
+        c = _normalize(o)
+        if c is not None:
+            calls.append(c)
+
+    if not calls:
+        return None
+    first = calls[0]
+    first["n_calls"] = len(calls)
+    return first
